@@ -221,5 +221,50 @@ await assert.rejects(globby(hostile), /exceeds max depth/);
             self.assertEqual(path.read_text(), "# Title\n")
 
 
+class TextlintGlobTests(unittest.TestCase):
+    """textlint の glob を 14 に上げても、検査対象を見つけることを検証する。"""
+
+    def textlint(self, *args):
+        return subprocess.run(
+            ["pnpm", "exec", "textlint", "--format", "json", *map(str, args)],
+            cwd=PROJECT, text=True, capture_output=True, timeout=60)
+
+    def test_textlint_resolves_patched_glob_and_minimatch(self):
+        result = subprocess.run(["node", "--input-type=module", "-e", """
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(process.cwd() + '/package.json');
+const textlintRequire = createRequire(require.resolve('textlint/package.json'));
+const globRequire = createRequire(textlintRequire.resolve('glob'));
+const version = (name, from) => from.resolve(name).match(
+  new RegExp(`/${name}@(\\\\d+)\\\\.(\\\\d+)\\\\.(\\\\d+)`)).slice(1).map(Number);
+assert.equal(version('glob', textlintRequire)[0], 14);
+const [m, minor, patch] = version('minimatch', globRequire);
+// GHSA-g3hv-75wg-m249 の修正版は 11.0.1 以上。
+assert.ok(m > 11 || (m === 11 && (minor > 0 || patch >= 1)), `${m}.${minor}.${patch}`);
+"""], cwd=PROJECT, text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_directory_glob_and_filenames_find_the_same_files(self):
+        with tempfile.TemporaryDirectory(dir=PROJECT) as temp:
+            names = ["bad.md", "with space.md", "sub/deep/note.txt", ".hidden.md"]
+            for name in names:
+                path = Path(temp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("# 見出し\n\nこれは食べれる。\n")
+            (Path(temp) / "node_modules").mkdir()
+            (Path(temp) / "node_modules/skip.md").write_text("これは食べれる。\n")
+            expected = sorted(str(Path(temp) / name) for name in names)
+            # ディレクトリを渡す経路と、lefthook のようにファイル名を渡す経路。
+            for args in ([temp], expected):
+                result = self.textlint(*args)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                files = json.loads(result.stdout)
+                self.assertEqual(sorted(f["filePath"] for f in files), expected)
+                for found in files:
+                    self.assertEqual([m["ruleId"] for m in found["messages"]],
+                                     ["no-dropping-the-ra"])
+
+
 if __name__ == "__main__":
     unittest.main()

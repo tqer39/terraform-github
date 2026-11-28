@@ -259,6 +259,36 @@ js-yaml CLI で parser.version を明示する固定パッチを適用し、標�
 不正 YAML と存在しないファイルの終了コード、sprintf-js の依存除去を確認します。
 rulesync の生成・検証と包括 lint、除外なしの pnpm audit も実行します。
 
+## textlint のファイル探索依存の minimatch 対策
+
+[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) は、
+minimatch の pattern 展開が増幅して処理が止まる問題です。修正版は 11.0.1 以上です。
+経路は `textlint → glob 13 → minimatch 10` でした。開発用の依存です。
+
+textlint は最新の 16.1.3 でも glob 13 に依存し、glob 13 は minimatch 10 に依存します。
+親を上げても修正版に届かないため、`textlint>glob` だけを `14.0.6` に固定します。
+minimatch だけを 11 に置き換える方法は採りません。
+glob 13 が宣言する範囲は minimatch 10 で、11 での動作を前提にしていないためです。
+glob の GHSA-3g3m-2fjr-6pw4（修正版 14.0.2 以上）も同時に解消します。
+
+入れた版は、いずれも共有 Renovate 設定の待機期間（14 日）を満たします。
+minimatch は lockfile で 11.0.8 に解決しています。
+
+| パッケージ | 版 | 公開日 |
+| --- | --- | --- |
+| glob | 14.0.6 | 2026-11-12 |
+| minimatch | 11.0.8 | 2026-11-11 |
+| path-scurry | 3.0.0 | 2026-10-27 |
+| @isaacs/nonrecursive-glob-match | 1.1.0 | 2026-11-05 |
+
+textlint は `glob(patterns, { cwd, absolute, nodir, dot, ignore })` だけを呼びます。
+変更の前後で、textlint のファイル探索、CLI の結果、lefthook 経由の結果を比べ、
+すべて一致することを確認しました。lefthook は `--all-files` と、
+ステージしたファイル名を渡す経路の両方を比べています。
+`tests/test_dependencies.py` は、解決される glob と minimatch の版、
+ディレクトリを渡す経路とファイル名を渡す経路で検査対象が同じになることを検証します。
+textlint が glob 14 以上に対応したら、この override を削除します。
+
 ## Terraform CI の shard 実行
 
 対象 root を名前順で最大5つの shard に均等分配します。各 runner で checkout、
