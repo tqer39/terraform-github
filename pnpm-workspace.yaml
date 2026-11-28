@@ -4,6 +4,10 @@ overrides:
   'markdownlint-cli2>smol-toml': 1.9.1
   'micromark-extension-math>katex': 0.19.1
   'js-yaml@3>argparse': 2.0.1
+  # minimatch の GHSA-g3hv-75wg-m249（修正版 11.0.1 以上）対策。textlint は最新版でも
+  # glob 13（minimatch 10）に依存するため、textlint の glob だけを minimatch 11 対応の 14 へ上げる。
+  # textlint が glob 14 以上に対応したら削除する。検証は docs/workflow.md を参照。
+  'textlint>glob': 14.0.6
 
 # tldjs は同梱データを使うため、外部データ更新の postinstall は実行しない。
 allowBuilds:
