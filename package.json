@@ -5,7 +5,7 @@
   "packageManager": "pnpm@12.22.0",
   "devDependencies": {
     "cspell": "10.5.2",
-    "markdownlint-cli2": "0.24.1",
+    "markdownlint-cli2": "0.24.2",
     "oxfmt": "0.79.0",
     "rulesync": "43.8.2",
     "textlint": "15.8.0",
