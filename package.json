@@ -6,7 +6,7 @@
   "devDependencies": {
     "cspell": "10.5.2",
     "markdownlint-cli2": "0.24.2",
-    "oxfmt": "0.79.0",
+    "oxfmt": "0.80.0",
     "rulesync": "43.11.0",
     "textlint": "15.8.0",
     "textlint-filter-rule-allowlist": "4.0.0",
