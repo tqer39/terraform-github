@@ -11,7 +11,7 @@ module "this" {
   allow_auto_merge            = false
   allow_update_branch         = false
   delete_branch_on_merge      = false
-  vulnerability_alerts        = false
+  vulnerability_alerts        = true
   squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
   squash_merge_commit_message = "COMMIT_MESSAGES"
 

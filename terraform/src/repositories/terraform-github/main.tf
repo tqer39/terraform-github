@@ -6,4 +6,7 @@ module "this" {
   default_branch = "main"
   topics         = ["terraform", "github"]
   description    = "Configure GitHub resources with Terraform."
+
+  secret_scanning                 = true
+  secret_scanning_push_protection = true
 }

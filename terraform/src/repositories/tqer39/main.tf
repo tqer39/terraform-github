@@ -10,4 +10,7 @@ module "this" {
 
   # 3D contribution 更新用の Actions App だけに直接 push を許可する。
   default_main_protection_bypass_app_ids = [var.maintenance_app_id]
+
+  secret_scanning                 = true
+  secret_scanning_push_protection = true
 }

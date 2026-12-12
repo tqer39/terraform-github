@@ -7,4 +7,7 @@ module "this" {
   enable_owner_bypass = true
   topics              = ["terraform", "aws"]
   description         = "Configure AWS resources with Terraform."
+
+  secret_scanning                 = true
+  secret_scanning_push_protection = true
 }
