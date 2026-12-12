@@ -7,4 +7,7 @@ module "this" {
   enable_owner_bypass = true
   topics              = ["renovate"]
   description         = "Renovate Configuration."
+
+  secret_scanning                 = true
+  secret_scanning_push_protection = true
 }
