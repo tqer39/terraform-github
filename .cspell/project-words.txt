@@ -110,3 +110,7 @@ quilna
 minimatch
 nonrecursive
 nodir
+aratako
+genlipsyncvideo
+gracier
+irodori
