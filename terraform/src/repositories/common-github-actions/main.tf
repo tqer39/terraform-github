@@ -23,8 +23,7 @@ module "this" {
   secret_scanning                 = true
   secret_scanning_push_protection = true
 
-  # GITHUB_TOKEN の既定権限は管理しない。permissions を書かずに PR へ書き込むワークフローがあり、
-  # 既定を read にすると失敗するため。
+  # GITHUB_TOKEN の既定権限は workflow-permissions.tf で read にする。
 
   # 全 PR で成功する workflow-result がないため、標準 main 保護から必須ステータスチェックだけを外す。
   # 存在しないチェックを必須にすると PR をマージできない。ほかの保護は標準と同じにする。
