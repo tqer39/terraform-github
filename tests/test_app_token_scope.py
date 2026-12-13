@@ -59,6 +59,17 @@ class AppTokenScopeTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "terraform/src/repositories/dot-github/main.tf").read_text())
 
+    def test_manual_import_uses_resolved_repository_name(self):
+        # 手動 Import でも root 名ではなく実リポジトリ名を import ID と API に渡す。
+        workflow = (Path(__file__).resolve().parents[1]
+                    / ".github/workflows/terraform-import.yml").read_text()
+        self.assertEqual(workflow.count("REPO_NAME: ${{ steps.app-scope.outputs.repositories }}"), 2)
+        import_lines = [line for line in workflow.splitlines()
+                        if "terraform -chdir" in line and " import " in line or "gh api" in line]
+        self.assertTrue(import_lines)
+        self.assertTrue(all("${REPO_NAME}" in line and "${REPO}" not in line
+                            for line in import_lines))
+
     def test_shared_change_push_is_plan_only(self):
         self.assertEqual(self.scope(event="push", ref="refs/heads/main", shared="true")
                          ["administration"], "write")
