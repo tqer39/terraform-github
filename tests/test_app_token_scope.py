@@ -51,6 +51,14 @@ class AppTokenScopeTests(unittest.TestCase):
         self.assertEqual(scope["repositories"], "local-video-gen-lab,tts-partner")
         self.assertTrue(all(scope[p] == "" for p in ("environments", "secrets", "variables")))
 
+    def test_hidden_repository_root_requests_actual_repository_name(self):
+        # .github は隠しディレクトリ名を避けた root で管理する。
+        scope = self.scope(roots=("dot-github", "tts-partner"))
+        self.assertEqual(scope["repositories"], ".github,tts-partner")
+        self.assertIn('repository     = ".github"', (
+            Path(__file__).resolve().parents[1]
+            / "terraform/src/repositories/dot-github/main.tf").read_text())
+
     def test_shared_change_push_is_plan_only(self):
         self.assertEqual(self.scope(event="push", ref="refs/heads/main", shared="true")
                          ["administration"], "write")

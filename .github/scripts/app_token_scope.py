@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 import re
 
+# Hidden directory names are skipped by root discovery, so these roots use another name.
+REPOSITORY_NAMES = {"dot-github": ".github"}
+
 
 def token_scope(roots, event, ref, manual_apply, shared_change):
     if (not isinstance(roots, list) or not roots
@@ -23,7 +26,7 @@ def token_scope(roots, event, ref, manual_apply, shared_change):
     # Only kazokubi manages environments, Actions secrets and variables.
     release_level = ("write" if event == "workflow_dispatch" and applying else "read")
     return {
-        "repositories": ",".join(roots),
+        "repositories": ",".join(REPOSITORY_NAMES.get(root, root) for root in roots),
         # GitHub omits merge settings and ruleset bypasses without admin write,
         # even on GET. Read-only credentials would produce a false plan.
         "administration": "write",
@@ -40,8 +43,8 @@ if __name__ == "__main__":
     scope = token_scope(roots, os.environ["EVENT_NAME"],
                         os.environ["GITHUB_REF"], os.environ["MANUAL_APPLY"],
                         os.environ["REQUIRE_MANUAL_APPLY"])
-    for repository in scope["repositories"].split(","):
-        if not Path(f"terraform/src/repositories/{repository}/terraform.tf").is_file():
+    for root in roots:
+        if not Path(f"terraform/src/repositories/{root}/terraform.tf").is_file():
             raise ValueError("Unknown Terraform root")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.writelines(f"{key}={value}\n" for key, value in scope.items())
