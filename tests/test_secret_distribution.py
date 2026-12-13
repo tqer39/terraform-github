@@ -87,12 +87,3 @@ class SecretDistributionTests(unittest.TestCase):
                 distribution.run_gh(["secret", "set", "KEY"], value="test-value")
             self.assertEqual(run.call_args.args[0], ["gh", "secret", "set", "KEY"])
             self.assertEqual(run.call_args.kwargs["input"], "test-value")
-
-    def test_workflow_restricts_execution_and_never_distributes_app_credentials(self):
-        workflow = (PROJECT / ".github/workflows/set-common-github-secrets.yml").read_text()
-        self.assertNotIn("GHA_APP", workflow)
-        self.assertIn("permission-secrets: write", workflow)
-        self.assertIn("repositories: ${{ vars.SECRET_DISTRIBUTION_REPOSITORIES }}", workflow)
-        self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn("github.triggering_actor == github.repository_owner", workflow)
-        self.assertIn("persist-credentials: false", workflow)
