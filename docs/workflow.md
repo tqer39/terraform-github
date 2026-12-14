@@ -272,12 +272,12 @@ glob 13 が宣言する範囲は minimatch 10 で、11 での動作を前提に�
 glob の GHSA-3g3m-2fjr-6pw4（修正版 14.0.2 以上）も同時に解消します。
 
 入れた版は、いずれも共有 Renovate 設定の待機期間（14 日）を満たします。
-minimatch は lockfile で 11.0.8 に解決しています。
+minimatch は lockfile で 11.0.10 に解決しています。
 
 | パッケージ | 版 | 公開日 |
 | --- | --- | --- |
 | glob | 14.0.6 | 2026-11-12 |
-| minimatch | 11.0.8 | 2026-11-11 |
+| minimatch | 11.0.10 | 2026-11-30 |
 | path-scurry | 3.0.0 | 2026-10-27 |
 | @isaacs/nonrecursive-glob-match | 1.1.0 | 2026-11-05 |
 
