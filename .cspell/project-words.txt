@@ -80,6 +80,7 @@ toplevel
 tqer
 vercel
 VITS
+worklog
 worktree
 worktrees
 xtrade
