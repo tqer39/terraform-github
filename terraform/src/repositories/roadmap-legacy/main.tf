@@ -5,6 +5,7 @@ module "this" {
   owner          = "tqer39"
   default_branch = "main"
   visibility     = "private"
+  archived       = true
   description    = "取り組みとタスクの管理（YAML が正本、画面は生成）"
 
   # CI を使わないため、標準 main 保護から必須ステータスチェック（workflow-result）だけを外す。
