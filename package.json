@@ -4,7 +4,7 @@
   "description": "terraform-github の開発・文書検証・ルール生成用の依存",
   "packageManager": "pnpm@12.24.0",
   "devDependencies": {
-    "cspell": "10.5.2",
+    "cspell": "10.7.0",
     "markdownlint-cli2": "0.24.2",
     "oxfmt": "0.80.0",
     "rulesync": "43.11.0",
