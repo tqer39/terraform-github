@@ -1,8 +1,8 @@
 # 新しいリポジトリを作るまで、roadmap という名前は旧リポジトリ（改名後は roadmap-legacy）に解決される。
 # そのまま apply すると旧リポジトリ（Private）を Public にするため、repository ID が違えば plan を失敗させる。
 locals {
-  # 新しいリポジトリを作成したら、null をその repository ID（数字）に書き換える。
-  expected_repository_id = null
+  # 新しく作成した Public の tqer39/roadmap の repository ID。
+  expected_repository_id = 1502707306
 
   legacy_repository_id = 1493490776
 }
