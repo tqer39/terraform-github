@@ -60,6 +60,7 @@ pyproject
 rcfile
 reviewdog
 rinchsan
+rsshub
 shellcheck
 shellenv
 SIGPIPE
