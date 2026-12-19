@@ -17,11 +17,6 @@ import {
 }
 
 import {
-  to = module.this.github_repository_vulnerability_alerts.this[0]
-  id = "roadmap-legacy"
-}
-
-import {
   to = module.this.github_repository_ruleset.this["main"]
   id = "roadmap-legacy:29345635"
 }
