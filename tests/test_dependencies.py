@@ -245,6 +245,28 @@ assert.ok(m > 11 || (m === 11 && (minor > 0 || patch >= 1)), `${m}.${minor}.${pa
 """], cwd=PROJECT, text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_textlint_glob_bundle_includes_fixed_minimatch(self):
+        # glob 14 の実行用バンドルは minimatch を同梱するため、外部の minimatch の版では
+        # 判断できない。14.0.7 までは 11.0.5 相当を同梱し、14.0.8 から修正版を同梱する。
+        result = subprocess.run(["node", "-e", """
+const assert = require('node:assert/strict');
+const { createRequire } = require('node:module');
+const textlintRequire = createRequire(
+  createRequire(process.cwd() + '/package.json').resolve('textlint/package.json'));
+const glob = require(textlintRequire.resolve('glob'));
+// minimatch 11.0.8 以降の escape は、先頭の ! と # もエスケープする。
+assert.equal(glob.escape('!a'), '\\\\!a');
+assert.equal(glob.escape('#a'), '\\\\#a');
+// minimatch の mergeRows の修正: * だけの部分が多い pattern のコンパイルが二次的に遅くならない。
+// 修正前は数秒、修正後は数ミリ秒。CI の揺れを見込んで上限は緩くする。
+const pattern = Array(16000).fill('*').join('/');
+const start = performance.now();
+new glob.Glob(pattern, { cwd: process.cwd() });
+const elapsed = performance.now() - start;
+assert.ok(elapsed < 500, `${elapsed}ms`);
+"""], cwd=PROJECT, text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_directory_glob_and_filenames_find_the_same_files(self):
         with tempfile.TemporaryDirectory(dir=PROJECT) as temp:
             names = ["bad.md", "with space.md", "sub/deep/note.txt", ".hidden.md"]
