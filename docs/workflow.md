@@ -266,17 +266,19 @@ minimatch の pattern 展開が増幅して処理が止まる問題です。修�
 経路は `textlint → glob 13 → minimatch 10` でした。開発用の依存です。
 
 textlint は最新の 16.1.3 でも glob 13 に依存し、glob 13 は minimatch 10 に依存します。
-親を上げても修正版に届かないため、`textlint>glob` だけを `14.0.6` に固定します。
+親を上げても修正版に届かないため、`textlint>glob` だけを `14.0.8` に固定します。
 minimatch だけを 11 に置き換える方法は採りません。
 glob 13 が宣言する範囲は minimatch 10 で、11 での動作を前提にしていないためです。
 glob の GHSA-3g3m-2fjr-6pw4（修正版 14.0.2 以上）も同時に解消します。
 
 入れた版は、いずれも共有 Renovate 設定の待機期間（14 日）を満たします。
 minimatch は lockfile で 11.0.10 に解決しています。
+ただし glob 14 の実行用バンドルは minimatch を同梱します。
+修正済みの minimatch を同梱するのは 14.0.8 以降です。
 
 | パッケージ | 版 | 公開日 |
 | --- | --- | --- |
-| glob | 14.0.6 | 2026-11-12 |
+| glob | 14.0.8 | 2026-12-06 |
 | minimatch | 11.0.10 | 2026-11-30 |
 | path-scurry | 3.0.0 | 2026-10-27 |
 | @isaacs/nonrecursive-glob-match | 1.1.0 | 2026-11-05 |
