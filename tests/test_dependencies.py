@@ -253,19 +253,23 @@ const assert = require('node:assert/strict');
 const { createRequire } = require('node:module');
 const textlintRequire = createRequire(
   createRequire(process.cwd() + '/package.json').resolve('textlint/package.json'));
-const glob = require(textlintRequire.resolve('glob'));
+const globPath = textlintRequire.resolve('glob');
+const glob = require(globPath);
 // minimatch 11.0.8 以降の escape は、先頭の ! と # もエスケープする。
 assert.equal(glob.escape('!a'), '\\\\!a');
 assert.equal(glob.escape('#a'), '\\\\#a');
-// minimatch の mergeRows の修正: * だけの部分が多い pattern のコンパイルが二次的に遅くならない。
-// 修正前は数秒、修正後は数ミリ秒。CI の揺れを見込んで上限は緩くする。
-const pattern = Array(16000).fill('*').join('/');
-const start = performance.now();
-new glob.Glob(pattern, { cwd: process.cwd() });
-const elapsed = performance.now() - start;
-assert.ok(elapsed < 500, `${elapsed}ms`);
+console.log(require(globPath.replace(/\\/dist\\/.*$/, '/package.json')).version);
 """], cwd=PROJECT, text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        version = result.stdout.strip()
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (14, 0, 8))
+        # 入っている glob が lockfile と同じ配布物から来たことを integrity で確かめる。
+        def integrity(path):
+            return re.search(
+                rf"^  glob@{re.escape(version)}:\n    resolution: \{{integrity: (\S+)\}}$",
+                (PROJECT / path).read_text(), re.M).group(1)
+        self.assertEqual(
+            integrity("node_modules/.pnpm/lock.yaml"), integrity("pnpm-lock.yaml"))
 
     def test_directory_glob_and_filenames_find_the_same_files(self):
         with tempfile.TemporaryDirectory(dir=PROJECT) as temp:
