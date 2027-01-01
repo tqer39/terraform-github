@@ -2,7 +2,7 @@
   "name": "terraform-github-devtools",
   "private": true,
   "description": "terraform-github の開発・文書検証・ルール生成用の依存",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "devDependencies": {
     "cspell": "10.7.0",
     "markdownlint-cli2": "0.25.0",
